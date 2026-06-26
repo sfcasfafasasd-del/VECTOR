@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VECTOR — Тактический PvP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet" />
+    <style>
+        /* ===== RESET & BASE — МАТОВЫЙ СТИЛЬ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0b1424;
+            color: #d6e4f5;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===== TABS ===== */
+        .tabs {
+            background: #0f1a2e;
+            border-bottom: 1px solid #1a3a5a;
+            padding: 10px 0 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(8px);
+        }
+        .tabs .container {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #7a9ac0;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 10px 24px;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            transition: 0.2s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-btn:hover {
+            color: #b8d0f0;
+            background: #162a44;
+        }
+        .tab-btn.active {
+            color: #d0e4ff;
+            background: #162a44;
+            border-bottom-color: #3a7aff;
+        }
+        .tab-btn i {
+            margin-right: 8px;
+            color: #4a8aff;
+        }
+
+        /* ===== TAB CONTENT ===== */
+        .tab-content {
+            display: none;
+            animation: fadeUp 0.35s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            background: radial-gradient(ellipse at 30% 20%, #142a4a, #0b1424 75%);
+            padding: 50px 0 70px;
+            border-bottom: 1px solid #1a3a5a;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(60, 130, 255, 0.06), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero .container {
+            position: relative;
+            z-index: 2;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #142a4a;
+            color: #8ab0e6;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            padding: 4px 16px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            border: 1px solid #2a5a8a;
+        }
+
+        h1 {
+            font-size: clamp(2.6rem, 7vw, 4.8rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            max-width: 820px;
+        }
+        .h1-gradient {
+            background: linear-gradient(135deg, #d0e4ff, #6a9aff 50%, #3a7aff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .h1-accent {
+            color: #c0d4f5;
+        }
+
+        .subhead {
+            font-size: clamp(1.1rem, 2vw, 1.6rem);
+            font-weight: 600;
+            color: #8ab0e6;
+            margin: 18px 0 14px;
+            border-left: 4px solid #3a7aff;
+            padding-left: 18px;
+        }
+
+        .hero-text {
+            max-width: 660px;
+            font-size: 1.05rem;
+            color: #b0c8f0;
+            margin: 20px 0 32px;
+            line-height: 1.7;
+            background: rgba(12, 24, 48, 0.6);
+            padding: 18px 24px;
+            border-radius: 12px;
+            border: 1px solid #1a3a6a;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #162a44;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #fff;
+            transition: 0.2s;
+            cursor: pointer;
+            border: 1px solid #2a5a8a;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3a7aff, #1a5adf);
+            border-color: #5a9aff;
+            color: #fff;
+        }
+        .btn-primary i {
+            color: #b0ccff;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(60, 130, 255, 0.25);
+        }
+        .btn-outline {
+            background: transparent;
+            border-color: #2a5a8a;
+        }
+        .btn-outline:hover {
+            background: #162a44;
+            border-color: #4a8aff;
+        }
+
+        /* ===== FEATURES ===== */
+        .features {
+            padding: 60px 0 50px;
+            background: #0b1424;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #c0d4f5;
+        }
+        .section-title i {
+            color: #4a8aff;
+            font-size: 1.8rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: #101e36;
+            border-radius: 12px;
+            padding: 28px 24px;
+            border: 1px solid #1a3a5a;
+            transition: 0.2s ease;
+        }
+        .feature-card:hover {
+            border-color: #4a8aff;
+            background: #162a44;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(60, 130, 255, 0.08);
+        }
+        .feature-icon {
+            font-size: 2.2rem;
+            color: #5a9aff;
+            margin-bottom: 12px;
+        }
+        .feature-card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #d0e4ff;
+        }
+        .feature-card p {
+            color: #8ab0e6;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== MODES ===== */
+        .modes {
+            background: #0c1a2e;
+            padding: 50px 0 60px;
+            border-top: 1px solid #1a3a5a;
+            border-bottom: 1px solid #1a3a5a;
+        }
+
+        .modes-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            align-items: flex-start;
+        }
+        .modes-info {
+            flex: 1 1 280px;
+        }
+        .modes-info h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            color: #c0d4f5;
+        }
+        .modes-info p {
+            color: #8ab0e6;
+            font-size: 1rem;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        .mode-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            flex: 1 1 300px;
+            justify-content: flex-end;
+        }
+        .mode-tag {
+            background: #101e36;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 1px solid #1a3a6a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            transition: 0.15s;
+            color: #b0c8f0;
+        }
+        .mode-tag i {
+            color: #4a8aff;
+        }
+        .mode-tag:hover {
+            background: #162a44;
+            border-color: #4a8aff;
+        }
+        .mode-tag .mode-players {
+            font-size: 0.7rem;
+            background: #1a3a6a;
+            padding: 2px 10px;
+            border-radius: 20px;
+            color: #8ab0e6;
+            margin-left: 4px;
+        }
+
+        /* ===== SHORT ABOUT (BULLETS) ===== */
+        .short-about {
+            background: #0b1424;
+            padding: 50px 0 40px;
+            border-bottom: 1px solid #1a3a5a;
+        }
+
+        .bullet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .bullet-item {
+            background: #101e36;
+            border-radius: 10px;
+            padding: 22px 20px;
+            border: 1px solid #1a3a5a;
+            transition: 0.15s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .bullet-item:hover {
+            border-color: #4a8aff;
+            background: #162a44;
+        }
+        .bullet-icon {
+            font-size: 1.6rem;
+            color: #4a8aff;
+            min-width: 36px;
+            text-align: center;
+            margin-top: 2px;
+        }
+        .bullet-content h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #d0e4ff;
+            margin-bottom: 2px;
+        }
+        .bullet-content p {
+            color: #8ab0e6;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* ================================================================
+                   MANIFEST — НОВЫЙ БЛОК
+                   ================================================================ */
+        .manifest {
+            background: #0c1a2e;
+            padding: 60px 0 50px;
+            border-bottom: 1px solid #1a3a5a;
+        }
+        .manifest .section-title {
+            margin-bottom: 20px;
+        }
+        .manifest-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-top: 8px;
+        }
+        .manifest-item {
+            background: #101e36;
+            border-radius: 12px;
+            padding: 24px 22px;
+            border: 1px solid #1a3a5a;
+            transition: 0.2s ease;
+            text-align: center;
+        }
+        .manifest-item:hover {
+            border-color: #4a8aff;
+            background: #162a44;
+            transform: translateY(-4px);
+        }
+        .manifest-item .manifest-icon {
+            font-size: 2.4rem;
+            color: #4a8aff;
+            margin-bottom: 12px;
+        }
+        .manifest-item h4 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #d0e4ff;
+            margin-bottom: 6px;
+        }
+        .manifest-item p {
+            color: #8ab0e6;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* ================================================================
+                   TAB: ПОИГРАЙ ПОКА ЖДЁШЬ (мини-игра)
+                   ================================================================ */
+        .game-tab-section {
+            padding: 40px 0 50px;
+            background: #0c1a2e;
+            min-height: 80vh;
+        }
+        .game-tab-section .section-title {
+            margin-bottom: 24px;
+        }
+        .game-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #101e36;
+            border-radius: 16px;
+            padding: 24px 24px 30px;
+            border: 1px solid #1a3a5a;
+        }
+        .game-wrapper canvas {
+            border: 3px solid #3a7aff;
+            border-radius: 8px;
+            background-color: #0b1424;
+            display: block;
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 0 40px rgba(60, 130, 255, 0.1);
+            cursor: pointer;
+        }
+        .game-info {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 14px;
+            font-size: 1rem;
+            color: #b0c8f0;
+        }
+        .game-info span {
+            font-weight: 700;
+            color: #4a8aff;
+        }
+        .game-controls {
+            margin-top: 10px;
+            color: #6a8aaa;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+        .game-controls i {
+            color: #4a8aff;
+            margin: 0 4px;
+        }
+        .game-level {
+            color: #4a8aff;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 4px 12px;
+            border-radius: 4px;
+            border: 1px solid #2a5a8a;
+            margin-top: 8px;
+        }
+        .fullscreen-btn {
+            margin-top: 12px;
+            background: linear-gradient(135deg, #3a7aff, #1a5adf);
+            border: none;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .fullscreen-btn:hover {
+            background: linear-gradient(135deg, #5a9aff, #2a6adf);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(60, 130, 255, 0.25);
+        }
+        .fullscreen-btn i {
+            color: #b0ccff;
+        }
+
+        /* ================================================================
+                   TAB: КОНТЕНТМЕЙКЕРЫ И ПРЕДЛОЖЕНИЯ
+                   ================================================================ */
+        .creators-section {
+            padding: 40px 0 60px;
+            background: #0b1424;
+        }
+
+        .creators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 16px;
+        }
+
+        .creator-card {
+            background: #101e36;
+            border-radius: 12px;
+            padding: 24px 22px;
+            border: 1px solid #1a3a5a;
+            transition: 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .creator-card:hover {
+            border-color: #4a8aff;
+            background: #162a44;
+            transform: translateY(-4px);
+        }
+        .creator-avatar {
+            font-size: 2.8rem;
+            color: #4a8aff;
+            min-width: 56px;
+            text-align: center;
+        }
+        .creator-info h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #d0e4ff;
+        }
+        .creator-info .creator-platform {
+            font-size: 0.8rem;
+            color: #4a8aff;
+        }
+        .creator-info p {
+            color: #8ab0e6;
+            font-size: 0.9rem;
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+        .creator-info .creator-stats {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #6a8aaa;
+        }
+        .creator-info .creator-stats i {
+            color: #4a8aff;
+            margin-right: 4px;
+        }
+        .creator-tag {
+            display: inline-block;
+            background: #142a4a;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            color: #8ab0e6;
+            border: 1px solid #2a5a8a;
+            margin-top: 6px;
+        }
+
+        /* Предложения игроков */
+        .suggestions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .suggestion-item {
+            background: #101e36;
+            border-radius: 10px;
+            padding: 16px 20px;
+            border: 1px solid #1a3a5a;
+            transition: 0.2s;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .suggestion-item:hover {
+            border-color: #4a8aff;
+            background: #162a44;
+        }
+        .suggestion-votes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 44px;
+            color: #4a8aff;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .suggestion-votes span {
+            font-size: 0.65rem;
+            font-weight: 400;
+            color: #6a8aaa;
+        }
+        .suggestion-content {
+            flex: 1;
+        }
+        .suggestion-content h4 {
+            color: #d0e4ff;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .suggestion-content p {
+            color: #8ab0e6;
+            font-size: 0.9rem;
+            margin-top: 2px;
+            line-height: 1.5;
+        }
+        .suggestion-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: #6a8aaa;
+        }
+        .suggestion-meta i {
+            color: #4a8aff;
+            margin-right: 4px;
+        }
+        .suggestion-status {
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .suggestion-status.approved {
+            background: #1a3a2a;
+            color: #66cc88;
+            border: 1px solid #2a5a3a;
+        }
+        .suggestion-status.pending {
+            background: #3a3a1a;
+            color: #ccbb66;
+            border: 1px solid #5a5a2a;
+        }
+        .suggestion-status.rejected {
+            background: #3a1a1a;
+            color: #cc6666;
+            border: 1px solid #5a2a2a;
+        }
+
+        /* Форма предложения */
+        .suggest-form {
+            background: #101e36;
+            border-radius: 12px;
+            padding: 24px 28px;
+            border: 1px solid #1a3a5a;
+            margin-top: 32px;
+        }
+        .suggest-form h3 {
+            color: #d0e4ff;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+        .suggest-form .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .suggest-form input,
+        .suggest-form textarea {
+            background: #142a4a;
+            border: 1px solid #2a5a8a;
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #d0e4ff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+            width: 100%;
+        }
+        .suggest-form input:focus,
+        .suggest-form textarea:focus {
+            border-color: #4a8aff;
+        }
+        .suggest-form textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .suggest-form .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .suggest-form .form-row input {
+            flex: 1;
+            min-width: 200px;
+        }
+        .suggest-form .btn-submit {
+            background: linear-gradient(135deg, #3a7aff, #1a5adf);
+            border: none;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+        .suggest-form .btn-submit:hover {
+            background: linear-gradient(135deg, #5a9aff, #2a6adf);
+            transform: translateY(-2px);
+        }
+
+        /* ================================================================
+                   ONLINE TAB
+                   ================================================================ */
+        .online-section {
+            padding: 40px 0 60px;
+            background: #0b1424;
+        }
+
+        .online-hero-img {
+            width: 100%;
+            max-height: 260px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid #1a3a5a;
+            margin-bottom: 32px;
+            background: #101e36;
+            display: block;
+        }
+
+        .online-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 24px;
+            margin-top: 16px;
+        }
+        .platform-card {
+            background: #101e36;
+            border-radius: 12px;
+            padding: 28px 20px;
+            border: 1px solid #1a3a5a;
+            text-align: center;
+            transition: 0.2s ease;
+        }
+        .platform-card:hover {
+            border-color: #4a8aff;
+            background: #162a44;
+            transform: translateY(-4px);
+        }
+        .platform-card .emoji-big {
+            font-size: 2.8rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .platform-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #d0e4ff;
+        }
+        .platform-card p {
+            color: #8ab0e6;
+            font-size: 0.9rem;
+        }
+        .platform-card .availability {
+            margin-top: 10px;
+            display: inline-block;
+            background: #142a4a;
+            padding: 3px 14px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #8ab0e6;
+            border: 1px solid #2a5a8a;
+        }
+
+        .crossplay-box {
+            margin-top: 36px;
+            background: #101e36;
+            border-radius: 12px;
+            padding: 24px 28px;
+            border: 1px solid #1a3a5a;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .crossplay-box h3 {
+            color: #d0e4ff;
+            font-size: 1.1rem;
+        }
+        .crossplay-box p {
+            color: #8ab0e6;
+            font-size: 0.95rem;
+        }
+        .crossplay-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .crossplay-tags span {
+            background: #142a4a;
+            padding: 4px 16px;
+            border-radius: 20px;
+            border: 1px solid #2a5a8a;
+            font-size: 0.8rem;
+            color: #8ab0e6;
+        }
+
+        .online-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin: 24px 0 36px;
+        }
+        .stat-card {
+            background: #101e36;
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            border: 1px solid #1a3a5a;
+            transition: 0.2s;
+        }
+        .stat-card:hover {
+            border-color: #4a8aff;
+            background: #162a44;
+        }
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #4a8aff;
+            line-height: 1.2;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: #8ab0e6;
+            margin-top: 4px;
+        }
+        .stat-label i {
+            margin-right: 4px;
+            color: #4a8aff;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin: 16px 0 36px;
+        }
+        .event-card {
+            background: #101e36;
+            border-radius: 12px;
+            padding: 20px 18px;
+            border: 1px solid #1a3a5a;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .event-card:hover {
+            border-color: #4a8aff;
+            background: #162a44;
+        }
+        .event-icon {
+            font-size: 1.8rem;
+            color: #4a8aff;
+            min-width: 40px;
+            text-align: center;
+        }
+        .event-info h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #d0e4ff;
+        }
+        .event-info p {
+            font-size: 0.85rem;
+            color: #8ab0e6;
+        }
+
+        .forum-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 16px 0 36px;
+        }
+        .forum-item {
+            background: #101e36;
+            border-radius: 10px;
+            padding: 14px 20px;
+            border: 1px solid #1a3a5a;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.2s;
+            flex-wrap: wrap;
+        }
+        .forum-item:hover {
+            border-color: #4a8aff;
+            background: #162a44;
+        }
+        .forum-item .forum-icon {
+            color: #4a8aff;
+            font-size: 1.1rem;
+            min-width: 28px;
+        }
+        .forum-item .forum-title {
+            flex: 1;
+            font-weight: 600;
+            color: #d0e4ff;
+            font-size: 0.95rem;
+        }
+        .forum-item .forum-meta {
+            font-size: 0.8rem;
+            color: #6a8aaa;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .forum-item .forum-meta i {
+            color: #4a8aff;
+            margin-right: 4px;
+        }
+        .forum-tag {
+            background: #142a4a;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #8ab0e6;
+            border: 1px solid #2a5a8a;
+        }
+
+        .team-search {
+            background: #101e36;
+            border-radius: 12px;
+            padding: 24px 28px;
+            border: 1px solid #1a3a5a;
+            margin: 16px 0 36px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .team-search .search-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .team-search select,
+        .team-search input {
+            background: #142a4a;
+            border: 1px solid #2a5a8a;
+            border-radius: 8px;
+            padding: 8px 14px;
+            color: #d0e4ff;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .team-search select:focus,
+        .team-search input:focus {
+            border-color: #4a8aff;
+        }
+        .team-search select option {
+            background: #101e36;
+        }
+        .team-search .btn-small {
+            background: linear-gradient(135deg, #3a7aff, #1a5adf);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .team-search .btn-small:hover {
+            background: linear-gradient(135deg, #5a9aff, #2a6adf);
+            transform: translateY(-2px);
+        }
+
+        .top-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 16px 0 20px;
+        }
+        .top-list {
+            background: #101e36;
+            border-radius: 12px;
+            padding: 20px 22px;
+            border: 1px solid #1a3a5a;
+        }
+        .top-list h4 {
+            font-size: 1.1rem;
+            color: #d0e4ff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .top-list h4 i {
+            color: #4a8aff;
+        }
+        .top-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #1a3a5a;
+            font-size: 0.9rem;
+        }
+        .top-item:last-child {
+            border-bottom: none;
+        }
+        .top-item .rank {
+            font-weight: 700;
+            color: #4a8aff;
+            min-width: 28px;
+        }
+        .top-item .name {
+            color: #d0e4ff;
+            flex: 1;
+            margin-left: 8px;
+        }
+        .top-item .score {
+            color: #8ab0e6;
+            font-size: 0.8rem;
+        }
+        .top-item .clan-tag {
+            background: #142a4a;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #8ab0e6;
+            border: 1px solid #2a5a8a;
+            margin-left: 8px;
+        }
+
+        /* ===== GAME NAME FOOTER ===== */
+        .game-name-section {
+            background: #0b1424;
+            padding: 32px 0 44px;
+            text-align: center;
+        }
+        .game-name-big {
+            font-size: clamp(3.2rem, 10vw, 5.6rem);
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            background: linear-gradient(135deg, #d0e4ff, #6a9aff 50%, #3a7aff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .game-name-sub {
+            color: #5a7aaa;
+            letter-spacing: 0.25em;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .info-badges {
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .info-badge {
+            background: #101e36;
+            padding: 6px 20px;
+            border-radius: 8px;
+            border: 1px solid #1a3a5a;
+            font-size: 0.85rem;
+            color: #b0c8f0;
+        }
+        .info-badge i {
+            color: #4a8aff;
+            margin-right: 6px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #1a3a5a;
+            margin: 0 24px;
+        }
+
+        .footer-note {
+            padding: 20px 0 28px;
+            background: #08101e;
+            text-align: center;
+            color: #4a6a8a;
+            font-size: 0.8rem;
+            letter-spacing: 0.02em;
+        }
+        .footer-note i {
+            color: #4a8aff;
+        }
+
+        /* ===== FULLSCREEN OVERLAY ===== */
+        .fullscreen-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #0b1424;
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .fullscreen-overlay.active {
+            display: flex;
+        }
+        .fullscreen-overlay canvas {
+            border: 3px solid #3a7aff;
+            border-radius: 8px;
+            background-color: #0b1424;
+            max-width: 98vw;
+            max-height: 82vh;
+            box-shadow: 0 0 50px rgba(60, 130, 255, 0.1);
+        }
+        .fullscreen-overlay .fs-info {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 16px;
+            font-size: 1.1rem;
+            color: #b0c8f0;
+        }
+        .fullscreen-overlay .fs-info span {
+            font-weight: 700;
+            color: #4a8aff;
+        }
+        .fullscreen-overlay .fs-controls {
+            margin-top: 10px;
+            color: #6a8aaa;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        .fullscreen-overlay .fs-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: linear-gradient(135deg, #3a7aff, #1a5adf);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            z-index: 10;
+        }
+        .fullscreen-overlay .fs-close:hover {
+            background: linear-gradient(135deg, #5a9aff, #2a6adf);
+            transform: scale(1.05);
+        }
+        .fullscreen-overlay .fs-level {
+            color: #4a8aff;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 4px 12px;
+            border-radius: 4px;
+            border: 1px solid #2a5a8a;
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            z-index: 10;
+        }
+
+        /* ===== ADAPTIVE ===== */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 32px 0 50px;
+            }
+            .hero-text {
+                padding: 14px 18px;
+                font-size: 0.95rem;
+            }
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            .modes-flex {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .mode-tags {
+                justify-content: flex-start;
+                width: 100%;
+            }
+            .btn-group .btn {
+                flex: 1 1 100%;
+                justify-content: center;
+            }
+            .bullet-grid {
+                grid-template-columns: 1fr;
+            }
+            .manifest-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .online-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .tabs .container {
+                justify-content: center;
+            }
+            .tab-btn {
+                padding: 8px 16px;
+                font-size: 0.85rem;
+            }
+            .online-hero-img {
+                max-height: 160px;
+            }
+            .crossplay-box {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .top-grid {
+                grid-template-columns: 1fr;
+            }
+            .team-search {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .team-search .search-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .online-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+            .game-wrapper {
+                padding: 16px;
+            }
+            .game-info {
+                gap: 20px;
+                font-size: 0.9rem;
+                flex-wrap: wrap;
+            }
+            .fullscreen-overlay .fs-close {
+                top: 10px;
+                right: 16px;
+                padding: 6px 16px;
+                font-size: 0.85rem;
+            }
+            .fullscreen-overlay .fs-info {
+                gap: 20px;
+                font-size: 0.95rem;
+                flex-wrap: wrap;
+            }
+            .fullscreen-overlay .fs-level {
+                top: 10px;
+                left: 16px;
+                font-size: 0.8rem;
+                padding: 3px 10px;
+            }
+            .creators-grid {
+                grid-template-columns: 1fr;
+            }
+            .suggest-form .form-row {
+                flex-direction: column;
+            }
+            .suggest-form .form-row input {
+                flex: none;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            .subhead {
+                font-size: 1rem;
+                padding-left: 12px;
+                border-left-width: 3px;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+            .manifest-grid {
+                grid-template-columns: 1fr;
+            }
+            .online-grid {
+                grid-template-columns: 1fr;
+            }
+            .tab-btn {
+                font-size: 0.75rem;
+                padding: 6px 12px;
+            }
+            .online-hero-img {
+                max-height: 120px;
+            }
+            .bullet-item {
+                padding: 16px 16px;
+            }
+            .feature-card {
+                padding: 20px 18px;
+            }
+            .platform-card {
+                padding: 20px 16px;
+            }
+            .online-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            .stat-number {
+                font-size: 1.6rem;
+            }
+            .game-wrapper canvas {
+                width: 100%;
+                height: auto;
+            }
+            .fullscreen-overlay canvas {
+                max-height: 65vh;
+            }
+            .mode-tag {
+                font-size: 0.85rem;
+                padding: 10px 16px;
+            }
+            .mode-tag .mode-players {
+                font-size: 0.65rem;
+                padding: 1px 8px;
+            }
+            .creator-card {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .suggestion-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .suggestion-votes {
+                flex-direction: row;
+                gap: 8px;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TABS ===== -->
+    <nav class="tabs">
+        <div class="container">
+            <button class="tab-btn active" data-tab="tab-main"><i class="fas fa-gamepad"></i> Главная</button>
+            <button class="tab-btn" data-tab="tab-game"><i class="fas fa-gamepad"></i> Поиграй пока ждёшь</button>
+            <button class="tab-btn" data-tab="tab-creators"><i class="fas fa-users"></i> Контентмейкеры</button>
+            <button class="tab-btn" data-tab="tab-online"><i class="fas fa-globe"></i> Онлайн</button>
+        </div>
+    </nav>
+
+    <!-- ===== TAB 1: MAIN ===== -->
+    <div id="tab-main" class="tab-content active">
+
+        <section class="hero">
+            <div class="container">
+                <div class="badge"><i class="fas fa-users" style="margin-right: 6px;"></i> Командный тактический шутер</div>
+                <h1>
+                    <span class="h1-accent">Тактика решает всё.</span><br />
+                    <span class="h1-gradient">VECTOR</span> <span class="h1-accent">— новый уровень командного PvP.</span>
+                </h1>
+                <div class="subhead">
+                    <i class="fas fa-bullseye" style="color: #4a8aff; margin-right: 10px;"></i>
+                    Не просто стреляй. Думай. Взаимодействуй. Уничтожай.
+                </div>
+                <div class="hero-text">
+                    <i class="fas fa-chess-queen" style="color: #4a8aff; margin-right: 10px;"></i>
+                    Добро пожаловать на поле боя, где одиночки не выживают. <strong>VECTOR</strong> — это жесткий командный экшен, где каждый игрок важен. Координируй атаки с товарищами, используй разрушаемое окружение и перехитри соперника. Это шахматы, только вместо фигур — гранаты и суперспособности.
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary"><i class="fas fa-rocket"></i> Играть бесплатно</button>
+                    <button class="btn btn-outline"><i class="fas fa-play"></i> Трейлер</button>
+                    <button class="btn btn-outline"><i class="fas fa-download"></i> Скачать</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <div class="section-title"><i class="fas fa-shield-halved"></i> Ключевые особенности</div>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-helmet-battle"></i></div>
+                        <h3>Уникальные классы</h3>
+                        <p><strong>Воин, Медик, Разведчик или Инженер</strong> — выбери роль под свой стиль и прокачивай её.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-map-location-dot"></i></div>
+                        <h3>Интерактивные карты</h3>
+                        <p>Мосты, укрытия и ловушки — используй окружение, чтобы перехитрить врага.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-trophy"></i></div>
+                        <h3>Режимы на любой вкус</h3>
+                        <p><strong>Командный бой, Захват точки, Охота на лидера</strong> — выбирай и адаптируйся.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== НОВЫЙ БЛОК: НАШ МАНИФЕСТ ===== -->
+        <section class="manifest">
+            <div class="container">
+                <div class="section-title"><i class="fas fa-scroll"></i> Наш манифест</div>
+                <p style="color: #8ab0e6; font-size: 1.05rem; max-width: 700px; margin-bottom: 12px;">
+                    Мы создаем игру, в которой побеждает мастерство, а не кошелек.
+                </p>
+                <div class="manifest-grid">
+                    <div class="manifest-item">
+                        <div class="manifest-icon"><i class="fas fa-ban"></i></div>
+                        <h4>Никакого P2W</h4>
+                        <p>Покупай только косметику. Никакого Pay-to-Win — только твой скилл решает исход боя.</p>
+                    </div>
+                    <div class="manifest-item">
+                        <div class="manifest-icon"><i class="fas fa-sync"></i></div>
+                        <h4>Регулярные обновления</h4>
+                        <p>Новый оперативник и карта каждый сезон. Игра всегда свежая и интересная.</p>
+                    </div>
+                    <div class="manifest-item">
+                        <div class="manifest-icon"><i class="fas fa-balance-scale"></i></div>
+                        <h4>Честный матчмейкинг</h4>
+                        <p>Мы играем против равных, чтобы каждая победа была заслуженной и честной.</p>
+                    </div>
+                    <div class="manifest-item">
+                        <div class="manifest-icon"><i class="fas fa-handshake"></i></div>
+                        <h4>Сообщество превыше всего</h4>
+                        <p>Мы слушаем игроков и вместе делаем VECTOR лучше с каждым обновлением.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="modes">
+            <div class="container">
+                <div class="modes-flex">
+                    <div class="modes-info">
+                        <h2><i class="fas fa-flag" style="color: #4a8aff; margin-right: 10px;"></i> Режимы игры</h2>
+                        <p>От классического командного боя до напряжённой охоты за лидером — каждый режим требует слаженной работы. Выбирай формат под свой стиль!</p>
+                    </div>
+                    <div class="mode-tags">
+                        <span class="mode-tag"><i class="fas fa-crosshairs"></i> Командный бой <span class="mode-players">2v2</span></span>
+                        <span class="mode-tag"><i class="fas fa-crosshairs"></i> Командный бой <span class="mode-players">3v3</span></span>
+                        <span class="mode-tag"><i class="fas fa-crosshairs"></i> Командный бой <span class="mode-players">4v4</span></span>
+                        <span class="mode-tag"><i class="fas fa-crosshairs"></i> Командный бой <span class="mode-players">5v5</span></span>
+                        <span class="mode-tag"><i class="fas fa-skull"></i> Все против всех <span class="mode-players">10 игроков</span></span>
+                        <span class="mode-tag"><i class="fas fa-flag"></i> Захват точки <span class="mode-players">4v4</span></span>
+                        <span class="mode-tag"><i class="fas fa-crown"></i> Охота на лидера <span class="mode-players">4v4</span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="short-about">
+            <div class="container">
+                <div class="section-title"><i class="fas fa-bolt"></i> Коротко о главном</div>
+                <div class="bullet-grid">
+                    <div class="bullet-item">
+                        <div class="bullet-icon"><i class="fas fa-bolt"></i></div>
+                        <div class="bullet-content">
+                            <h4>Молниеносные матчи</h4>
+                            <p>по 2–8 минут. Идеально, когда есть свободное окно.</p>
+                        </div>
+                    </div>
+                    <div class="bullet-item">
+                        <div class="bullet-icon"><i class="fas fa-screwdriver-wrench"></i></div>
+                        <div class="bullet-content">
+                            <h4>Глубокая кастомизация</h4>
+                            <p>Меняй оружие, скины и перки под любой расклад.</p>
+                        </div>
+                    </div>
+                    <div class="bullet-item">
+                        <div class="bullet-icon"><i class="fas fa-globe"></i></div>
+                        <div class="bullet-content">
+                            <h4>Кросс-платформа</h4>
+                            <p>Играй с друзьями на PC и консолях одновременно.</p>
+                        </div>
+                    </div>
+                    <div class="bullet-item">
+                        <div class="bullet-icon"><i class="fas fa-shield-halved"></i></div>
+                        <div class="bullet-content">
+                            <h4>Честная игра</h4>
+                            <p>Без доната, влияющего на геймплей. Только твой скилл.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ===== TAB 2: ПОИГРАЙ ПОКА ЖДЁШЬ ===== -->
+    <div id="tab-game" class="tab-content">
+        <section class="game-tab-section">
+            <div class="container">
+                <div class="section-title" style="margin-bottom: 16px;">
+                    <i class="fas fa-gamepad"></i> Поиграй пока ждёшь
+                </div>
+                <div class="game-wrapper">
+                    <div style="position:relative; width:100%; max-width:800px; display:flex; justify-content:center; flex-direction:column; align-items:center;">
+                        <canvas id="gameCanvas" width="800" height="500"></canvas>
+                        <div class="game-level">Уровень: <span id="level">1</span></div>
+                    </div>
+                    <div class="game-info">
+                        <div>🎯 Очки: <span id="score">0</span></div>
+                        <div>❤️ Жизни: <span id="lives">3</span></div>
+                    </div>
+                    <div class="game-controls">
+                        <i class="fas fa-mouse-pointer"></i> мышь или <i class="fas fa-arrow-left"></i><i class="fas fa-arrow-right"></i> — движение &nbsp;|&nbsp; <i class="fas fa-space-shuttle"></i> Пробел / клик — запуск мяча &nbsp;|&nbsp; <i class="fas fa-pause"></i> P — пауза
+                    </div>
+                    <button class="fullscreen-btn" id="fullscreenBtn">
+                        <i class="fas fa-expand"></i> Играть на весь экран
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===== TAB 3: КОНТЕНТМЕЙКЕРЫ И ПРЕДЛОЖЕНИЯ ===== -->
+    <div id="tab-creators" class="tab-content">
+        <section class="creators-section">
+            <div class="container">
+                <div class="section-title"><i class="fas fa-users"></i> Контентмейкеры</div>
+                <p style="color: #8ab0e6; font-size: 1.05rem; max-width: 700px; margin-bottom: 8px;">
+                    Популярные создатели контента по VECTOR. Стримеры, видеоблогеры и авторы гайдов.
+                </p>
+
+                <div class="creators-grid">
+                    <div class="creator-card">
+                        <div class="creator-avatar"><i class="fas fa-user-circle"></i></div>
+                        <div class="creator-info">
+                            <h4>ShadowStrike <span class="creator-platform"><i class="fab fa-twitch"></i> Twitch</span></h4>
+                            <p>Профессиональный игрок, стримит турниры и разборы тактик для командной игры.</p>
+                            <div class="creator-stats">
+                                <span><i class="fas fa-users"></i> 12.4K</span>
+                                <span><i class="fas fa-video"></i> 247</span>
+                            </div>
+                            <span class="creator-tag"><i class="fas fa-trophy"></i> Турнирный игрок</span>
+                        </div>
+                    </div>
+                    <div class="creator-card">
+                        <div class="creator-avatar"><i class="fas fa-user-circle"></i></div>
+                        <div class="creator-info">
+                            <h4>VectorPro <span class="creator-platform"><i class="fab fa-youtube"></i> YouTube</span></h4>
+                            <p>Автор гайдов по классам, обзоры обновлений и лучшие моменты с игроков.</p>
+                            <div class="creator-stats">
+                                <span><i class="fas fa-users"></i> 8.7K</span>
+                                <span><i class="fas fa-video"></i> 156</span>
+                            </div>
+                            <span class="creator-tag"><i class="fas fa-graduation-cap"></i> Гайдмейкер</span>
+                        </div>
+                    </div>
+                    <div class="creator-card">
+                        <div class="creator-avatar"><i class="fas fa-user-circle"></i></div>
+                        <div class="creator-info">
+                            <h4>NovaBlade <span class="creator-platform"><i class="fab fa-twitch"></i> Twitch</span></h4>
+                            <p>Стримит ежедневные матчи, общается с сообществом и проводит розыгрыши.</p>
+                            <div class="creator-stats">
+                                <span><i class="fas fa-users"></i> 5.2K</span>
+                                <span><i class="fas fa-video"></i> 189</span>
+                            </div>
+                            <span class="creator-tag"><i class="fas fa-gift"></i> Розыгрыши</span>
+                        </div>
+                    </div>
+                    <div class="creator-card">
+                        <div class="creator-avatar"><i class="fas fa-user-circle"></i></div>
+                        <div class="creator-info">
+                            <h4>PhantomX <span class="creator-platform"><i class="fab fa-youtube"></i> YouTube</span></h4>
+                            <p>Разборы матчей профессиональных команд, анализ меты и стратегий.</p>
+                            <div class="creator-stats">
+                                <span><i class="fas fa-users"></i> 9.1K</span>
+                                <span><i class="fas fa-video"></i> 203</span>
+                            </div>
+                            <span class="creator-tag"><i class="fas fa-chess"></i> Аналитик</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ПРЕДЛОЖЕНИЯ ИГРОКОВ ===== -->
+                <div class="section-title" style="margin-top: 48px; margin-bottom: 16px;"><i class="fas fa-lightbulb"></i> Предложения игроков</div>
+                <p style="color: #8ab0e6; font-size: 1.05rem; max-width: 700px; margin-bottom: 8px;">
+                    Голосуй за идеи, которые сделают игру лучше. Твоё мнение важно!
+                </p>
+
+                <div class="suggestions-list">
+                    <div class="suggestion-item">
+                        <div class="suggestion-votes">
+                            342
+                            <span>голосов</span>
+                        </div>
+                        <div class="suggestion-content">
+                            <h4>Добавить режим "Штурм крепости" <span class="suggestion-status approved">Одобрено</span></h4>
+                            <p>Командный режим, где одна команда защищает крепость, а другая штурмует её. Уникальные механики осадных орудий.</p>
+                            <div class="suggestion-meta">
+                                <span><i class="fas fa-user"></i> IronWolf</span>
+                                <span><i class="fas fa-clock"></i> 2 дня назад</span>
+                                <span><i class="fas fa-comment"></i> 46</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="suggestion-item">
+                        <div class="suggestion-votes">
+                            287
+                            <span>голосов</span>
+                        </div>
+                        <div class="suggestion-content">
+                            <h4>Новый класс "Сапёр" <span class="suggestion-status pending">На рассмотрении</span></h4>
+                            <p>Класс с возможностью ставить мины, ловушки и разрушать укрепления. Отличный контрпик для Инженера.</p>
+                            <div class="suggestion-meta">
+                                <span><i class="fas fa-user"></i> TechMaster</span>
+                                <span><i class="fas fa-clock"></i> 5 дней назад</span>
+                                <span><i class="fas fa-comment"></i> 32</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="suggestion-item">
+                        <div class="suggestion-votes">
+                            156
+                            <span>голосов</span>
+                        </div>
+                        <div class="suggestion-content">
+                            <h4>Система клановых войн <span class="suggestion-status pending">На рассмотрении</span></h4>
+                            <p>Кланы могли бы сражаться за территории на глобальной карте, получая бонусы и уникальные награды.</p>
+                            <div class="suggestion-meta">
+                                <span><i class="fas fa-user"></i> ClanLeader</span>
+                                <span><i class="fas fa-clock"></i> 1 неделя назад</span>
+                                <span><i class="fas fa-comment"></i> 28</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="suggestion-item">
+                        <div class="suggestion-votes">
+                            89
+                            <span>голосов</span>
+                        </div>
+                        <div class="suggestion-content">
+                            <h4>Режим "Охота на монстра" <span class="suggestion-status rejected">Отклонено</span></h4>
+                            <p>PvE-режим, где команда игроков сражается против огромного босса. Требует координации и тактики.</p>
+                            <div class="suggestion-meta">
+                                <span><i class="fas fa-user"></i> MonsterHunter</span>
+                                <span><i class="fas fa-clock"></i> 2 недели назад</span>
+                                <span><i class="fas fa-comment"></i> 15</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ФОРМА ПРЕДЛОЖЕНИЯ ===== -->
+                <div class="suggest-form">
+                    <h3><i class="fas fa-pen" style="color: #4a8aff;"></i> Предложить идею</h3>
+                    <div class="form-row">
+                        <input type="text" placeholder="Заголовок предложения" />
+                    </div>
+                    <div class="form-row" style="margin-top: 10px;">
+                        <textarea placeholder="Опишите вашу идею подробно. Что вы предлагаете? Как это улучшит игру?"></textarea>
+                    </div>
+                    <div class="form-row" style="margin-top: 10px; justify-content: flex-end;">
+                        <button class="btn-submit"><i class="fas fa-paper-plane"></i> Отправить предложение</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <!-- ===== TAB 4: ONLINE ===== -->
+    <div id="tab-online" class="tab-content">
+        <section class="online-section">
+            <div class="container">
+
+                <img class="online-hero-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 240'%3E%3Crect width='800' height='240' fill='%23101e36'/%3E%3Ccircle cx='400' cy='100' r='70' fill='%234a8aff' opacity='0.1'/%3E%3Ccircle cx='400' cy='100' r='40' fill='%234a8aff' opacity='0.15'/%3E%3Ctext x='400' y='110' font-family='Inter, sans-serif' font-size='34' font-weight='900' fill='%23d0e4ff' text-anchor='middle'%3EVECTOR%3C/text%3E%3Ctext x='400' y='148' font-family='Inter, sans-serif' font-size='15' fill='%235a9aff' text-anchor='middle'%3E⚡ Играй на всех платформах %3C/text%3E%3C/svg%3E" alt="VECTOR — игра на всех платформах" />
+
+                <div class="section-title" style="margin-bottom: 16px;"><i class="fas fa-users"></i> Онлайн сейчас</div>
+                <div class="online-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">12 847</div>
+                        <div class="stat-label"><i class="fas fa-globe"></i> В сети</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">8 231</div>
+                        <div class="stat-label"><i class="fas fa-crosshairs"></i> В матчах</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">4 616</div>
+                        <div class="stat-label"><i class="fas fa-users"></i> В лобби</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">▼ 12%</div>
+                        <div class="stat-label"><i class="fas fa-chart-line"></i> За сутки</div>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-bottom: 16px; font-size: 1.6rem;"><i class="fas fa-calendar-alt"></i> События сообщества</div>
+                <div class="events-grid">
+                    <div class="event-card">
+                        <div class="event-icon"><i class="fas fa-trophy"></i></div>
+                        <div class="event-info">
+                            <h4>Турнир «Стальной кулак»</h4>
+                            <p>Сегодня, 20:00 МСК • 4v4</p>
+                        </div>
+                    </div>
+                    <div class="event-card">
+                        <div class="event-icon"><i class="fas fa-gift"></i></div>
+                        <div class="event-info">
+                            <h4>Новогодний ивент</h4>
+                            <p>До 31 декабря • Эксклюзивные скины</p>
+                        </div>
+                    </div>
+                    <div class="event-card">
+                        <div class="event-icon"><i class="fas fa-stream"></i></div>
+                        <div class="event-info">
+                            <h4>Стрим-марафон</h4>
+                            <p>В пятницу, 19:00 • Разыгрываем призы</p>
+                        </div>
+                    </div>
+                    <div class="event-card">
+                        <div class="event-icon"><i class="fas fa-pencil-alt"></i></div>
+                        <div class="event-info">
+                            <h4>Конкурс тактик</h4>
+                            <p>Присылай свои стратегии до 20.01</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-bottom: 16px; font-size: 1.6rem;"><i class="fas fa-comments"></i> Форум сообщества</div>
+                <div class="forum-list">
+                    <div class="forum-item">
+                        <span class="forum-icon"><i class="fas fa-fire"></i></span>
+                        <span class="forum-title">Как эффективно использовать Разведчика на карте «Квартал»?</span>
+                        <span class="forum-tag">Тактика</span>
+                        <span class="forum-meta"><i class="fas fa-comment"></i> 24 <i class="fas fa-eye"></i> 312</span>
+                    </div>
+                    <div class="forum-item">
+                        <span class="forum-icon"><i class="fas fa-shield-halved"></i></span>
+                        <span class="forum-title">Обновление 2.3: новый баланс классов — первые впечатления</span>
+                        <span class="forum-tag">Новости</span>
+                        <span class="forum-meta"><i class="fas fa-comment"></i> 18 <i class="fas fa-eye"></i> 207</span>
+                    </div>
+                    <div class="forum-item">
+                        <span class="forum-icon"><i class="fas fa-question-circle"></i></span>
+                        <span class="forum-title">Подскажите лучший билд для Инженера в Захвате точки</span>
+                        <span class="forum-tag">Вопрос</span>
+                        <span class="forum-meta"><i class="fas fa-comment"></i> 9 <i class="fas fa-eye"></i> 84</span>
+                    </div>
+                    <div class="forum-item">
+                        <span class="forum-icon"><i class="fas fa-bullhorn"></i></span>
+                        <span class="forum-title">Ищем тиммейтов для участия в турнире «Стальной кулак»</span>
+                        <span class="forum-tag">Поиск</span>
+                        <span class="forum-meta"><i class="fas fa-comment"></i> 12 <i class="fas fa-eye"></i> 156</span>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-bottom: 16px; font-size: 1.6rem;"><i class="fas fa-user-plus"></i> Поиск команды</div>
+                <div class="team-search">
+                    <div class="search-filters">
+                        <select>
+                            <option>Роль</option>
+                            <option>Воин</option>
+                            <option>Медик</option>
+                            <option>Разведчик</option>
+                            <option>Инженер</option>
+                        </select>
+                        <select>
+                            <option>Режим</option>
+                            <option>Командный бой 2v2</option>
+                            <option>Командный бой 3v3</option>
+                            <option>Командный бой 4v4</option>
+                            <option>Командный бой 5v5</option>
+                            <option>Все против всех</option>
+                            <option>Захват точки</option>
+                            <option>Охота на лидера</option>
+                        </select>
+                        <input type="text" placeholder="Клан или игрок..." />
+                    </div>
+                    <button class="btn-small"><i class="fas fa-search"></i> Найти</button>
+                </div>
+
+                <div class="section-title" style="margin-bottom: 16px; font-size: 1.6rem;"><i class="fas fa-medal"></i> Топ игроков и кланов</div>
+                <div class="top-grid">
+                    <div class="top-list">
+                        <h4><i class="fas fa-user"></i> Топ игроков</h4>
+                        <div class="top-item"><span class="rank">#1</span><span class="name">ShadowStrike</span><span class="score">2 847 ⭐</span></div>
+                        <div class="top-item"><span class="rank">#2</span><span class="name">PhantomX</span><span class="score">2 691 ⭐</span></div>
+                        <div class="top-item"><span class="rank">#3</span><span class="name">VortexPro</span><span class="score">2 534 ⭐</span></div>
+                        <div class="top-item"><span class="rank">#4</span><span class="name">NovaStar</span><span class="score">2 412 ⭐</span></div>
+                        <div class="top-item"><span class="rank">#5</span><span class="name">CrimsonGhost</span><span class="score">2 298 ⭐</span></div>
+                    </div>
+                    <div class="top-list">
+                        <h4><i class="fas fa-flag"></i> Топ кланов</h4>
+                        <div class="top-item"><span class="rank">#1</span><span class="name">Legion</span><span class="clan-tag">LGN</span><span class="score">4 512 ⭐</span></div>
+                        <div class="top-item"><span class="rank">#2</span><span class="name">Shadow Council</span><span class="clan-tag">SC</span><span class="score">4 203 ⭐</span></div>
+                        <div class="top-item"><span class="rank">#3</span><span class="name">Phoenix Rising</span><span class="clan-tag">PR</span><span class="score">3 987 ⭐</span></div>
+                        <div class="top-item"><span class="rank">#4</span><span class="name">Iron Wolves</span><span class="clan-tag">IW</span><span class="score">3 654 ⭐</span></div>
+                        <div class="top-item"><span class="rank">#5</span><span class="name">Nebula</span><span class="clan-tag">NEB</span><span class="score">3 421 ⭐</span></div>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top: 20px; font-size: 1.6rem;"><i class="fas fa-globe"></i> Играйте где угодно</div>
+                <p style="color: #8ab0e6; font-size: 1.05rem; max-width: 680px; margin-bottom: 8px;">
+                    VECTOR доступен на всех популярных платформах. Собирайте команду и сражайтесь где угодно — на ПК или консоли.
+                </p>
+                <div class="online-grid">
+                    <div class="platform-card">
+                        <span class="emoji-big">🖥️</span>
+                        <h3>PC</h3>
+                        <p>Windows / macOS / Linux</p>
+                        <span class="availability"><i class="fas fa-check" style="color: #4a8aff;"></i> Доступно</span>
+                    </div>
+                    <div class="platform-card">
+                        <span class="emoji-big">🎮</span>
+                        <h3>PlayStation</h3>
+                        <p>PS5 / PS4</p>
+                        <span class="availability"><i class="fas fa-check" style="color: #4a8aff;"></i> Доступно</span>
+                    </div>
+                    <div class="platform-card">
+                        <span class="emoji-big">🎮</span>
+                        <h3>Xbox</h3>
+                        <p>Series X|S / One</p>
+                        <span class="availability"><i class="fas fa-check" style="color: #4a8aff;"></i> Доступно</span>
+                    </div>
+                    <div class="platform-card">
+                        <span class="emoji-big">🎮</span>
+                        <h3>Nintendo Switch</h3>
+                        <p>В пути</p>
+                        <span class="availability" style="color: #8ab0e6; border-color: #2a5a8a;">Скоро</span>
+                    </div>
+                </div>
+
+                <div class="crossplay-box">
+                    <div>
+                        <h3><i class="fas fa-users" style="color: #4a8aff; margin-right: 8px;"></i>Кросс-плей</h3>
+                        <p>Играйте с друзьями на любых платформах. Полная поддержка кросс-платформенной игры.</p>
+                    </div>
+                    <div class="crossplay-tags">
+                        <span>PC + PS</span>
+                        <span>PC + Xbox</span>
+                        <span>PS + Xbox</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <!-- ===== FULLSCREEN OVERLAY ===== -->
+    <div class="fullscreen-overlay" id="fullscreenOverlay">
+        <button class="fs-close" id="fsCloseBtn"><i class="fas fa-times"></i> Закрыть</button>
+        <span class="fs-level">Уровень: <span id="fsLevel">1</span></span>
+        <canvas id="fsCanvas" width="900" height="600"></canvas>
+        <div class="fs-info">
+            <div>🎯 Очки: <span id="fsScore">0</span></div>
+            <div>❤️ Жизни: <span id="fsLives">3</span></div>
+        </div>
+        <div class="fs-controls">
+            <i class="fas fa-mouse-pointer"></i> мышь или <i class="fas fa-arrow-left"></i><i class="fas fa-arrow-right"></i> — движение &nbsp;|&nbsp; <i class="fas fa-space-shuttle"></i> Пробел / клик — запуск мяча &nbsp;|&nbsp; <i class="fas fa-pause"></i> P — пауза
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <section class="game-name-section">
+        <div class="container">
+            <div class="game-name-big">VECTOR</div>
+            <div class="game-name-sub">Тактика. Команда. Победа.</div>
+            <div class="info-badges">
+                <span class="info-badge"><i class="fas fa-users"></i> 4v4</span>
+                <span class="info-badge"><i class="fas fa-map"></i> 7 карт</span>
+                <span class="info-badge"><i class="fas fa-clock"></i> Быстрые матчи</span>
+            </div>
+        </div>
+    </section>
+
+    <hr />
+
+    <div class="footer-note">
+        <div class="container">
+            <p><i class="fas fa-gamepad"></i> VECTOR — тактический PvP шутер. 2026 • Все права защищены.</p>
+            <p style="margin-top: 4px; color: #3a5a7a; font-size: 0.7rem;">
+                <i class="fas fa-chess-pawn"></i> Стратегия. Укрытия. Командная работа.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  VECTOR BLAST — основная игра
+        // ============================================================
+        (function() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const scoreElement = document.getElementById('score');
+            const livesElement = document.getElementById('lives');
+            const levelElement = document.getElementById('level');
+
+            const PADDLE_WIDTH = 100;
+            const PADDLE_HEIGHT = 15;
+            const PADDLE_COLOR = '#4a8aff';
+            const BALL_RADIUS = 8;
+            const BALL_COLOR = '#ff5e62';
+            const BRICK_WIDTH = 70;
+            const BRICK_HEIGHT = 25;
+            const BRICK_GAP = 5;
+            const BRICK_ROWS = 5;
+            const BRICK_COLS = 11;
+
+            const BRICK_COLORS = [
+                ['#ff5e62', '#ff9966', '#ffcc33', '#66cc33', '#33cccc'],
+                ['#ff4757', '#ff6348', '#ffa502', '#48dbfb', '#1dd1a1'],
+                ['#ff3838', '#ff6b6b', '#feca57', '#48cae4', '#54a0ff'],
+                ['#ff2a6d', '#ff7675', '#ffd166', '#06d6a0', '#118ab2'],
+                ['#ff006e', '#ff4d4d', '#ffbe0b', '#00b894', '#009dff']
+            ];
+
+            let score = 0;
+            let lives = 3;
+            let level = 1;
+            let gameRunning = false;
+            let gamePaused = false;
+            let gameOver = false;
+
+            let paddle = {
+                x: canvas.width / 2 - PADDLE_WIDTH / 2,
+                y: canvas.height - 30,
+                width: PADDLE_WIDTH,
+                height: PADDLE_HEIGHT,
+                speed: 8,
+                color: PADDLE_COLOR
+            };
+
+            let ball = {
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                radius: BALL_RADIUS,
+                color: BALL_COLOR,
+                speed: 5,
+                dx: 0,
+                dy: 0
+            };
+
+            let bricks = [];
+
+            function createBricks() {
+                bricks = [];
+                const colors = BRICK_COLORS[Math.min(level - 1, BRICK_COLORS.length - 1)];
+
+                for (let row = 0; row < BRICK_ROWS; row++) {
+                    for (let col = 0; col < BRICK_COLS; col++) {
+                        bricks.push({
+                            x: col * (BRICK_WIDTH + BRICK_GAP) + BRICK_GAP,
+                            y: row * (BRICK_HEIGHT + BRICK_GAP) + 50,
+                            width: BRICK_WIDTH,
+                            height: BRICK_HEIGHT,
+                            color: colors[row % colors.length],
+                            active: true
+                        });
+                    }
+                }
+            }
+
+            function launchBall() {
+                const angle = Math.random() * Math.PI / 4 - Math.PI / 8;
+                ball.dx = ball.speed * Math.cos(angle);
+                ball.dy = -ball.speed * Math.sin(angle);
+            }
+
+            function resetBall() {
+                ball.x = canvas.width / 2;
+                ball.y = canvas.height / 2;
+                ball.dx = 0;
+                ball.dy = 0;
+            }
+
+            function checkCollisions() {
+                for (let i = 0; i < bricks.length; i++) {
+                    const brick = bricks[i];
+                    if (!brick.active) continue;
+
+                    if (
+                        ball.x + ball.radius > brick.x &&
+                        ball.x - ball.radius < brick.x + brick.width &&
+                        ball.y + ball.radius > brick.y &&
+                        ball.y - ball.radius < brick.y + brick.height
+                    ) {
+                        brick.active = false;
+                        score += 10 * level;
+                        scoreElement.textContent = score;
+
+                        const ballCenterX = ball.x;
+                        const ballCenterY = ball.y;
+                        const brickCenterX = brick.x + brick.width / 2;
+                        const brickCenterY = brick.y + brick.height / 2;
+
+                        const dx = ballCenterX - brickCenterX;
+                        const dy = ballCenterY - brickCenterY;
+
+                        if (Math.abs(dx) > Math.abs(dy)) {
+                            ball.dx = -ball.dx;
+                        } else {
+                            ball.dy = -ball.dy;
+                        }
+
+                        if (bricks.every(b => !b.active)) {
+                            level++;
+                            levelElement.textContent = level;
+                            createBricks();
+                            resetBall();
+                            gameRunning = false;
+                        }
+                        break;
+                    }
+                }
+
+                if (
+                    ball.y + ball.radius >= paddle.y &&
+                    ball.y - ball.radius <= paddle.y + paddle.height &&
+                    ball.x + ball.radius > paddle.x &&
+                    ball.x - ball.radius < paddle.x + paddle.width
+                ) {
+                    const hitPosition = (ball.x - paddle.x) / paddle.width;
+                    const angle = (hitPosition - 0.5) * Math.PI / 2;
+                    ball.dx = ball.speed * Math.sin(angle);
+                    ball.dy = -ball.speed * Math.cos(angle);
+                }
+
+                if (ball.x + ball.radius > canvas.width || ball.x - ball.radius < 0) {
+                    ball.dx = -ball.dx;
+                }
+
+                if (ball.y - ball.radius < 0) {
+                    ball.dy = -ball.dy;
+                }
+
+                if (ball.y + ball.radius > canvas.height) {
+                    lives--;
+                    livesElement.textContent = lives;
+                    resetBall();
+                    gameRunning = false;
+
+                    if (lives <= 0) {
+                        gameOver = true;
+                        gameRunning = false;
+                    }
+                }
+            }
+
+            function update() {
+                if (!gameRunning || gamePaused || gameOver) return;
+
+                ball.x += ball.dx;
+                ball.y += ball.dy;
+
+                if (keys.ArrowLeft && paddle.x > 0) {
+                    paddle.x -= paddle.speed;
+                }
+                if (keys.ArrowRight && paddle.x < canvas.width - paddle.width) {
+                    paddle.x += paddle.speed;
+                }
+
+                checkCollisions();
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#0b1424';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                for (const brick of bricks) {
+                    if (brick.active) {
+                        ctx.fillStyle = brick.color;
+                        ctx.fillRect(brick.x, brick.y, brick.width, brick.height);
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(brick.x, brick.y, brick.width, brick.height);
+                    }
+                }
+
+                ctx.fillStyle = paddle.color;
+                ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(paddle.x, paddle.y, paddle.width, paddle.height);
+
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+                ctx.fillStyle = ball.color;
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(ball.x, ball.y, ball.radius + 3, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 94, 98, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                if (!gameRunning && !gameOver && !gamePaused) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                    ctx.font = '20px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Нажмите ПРОБЕЛ или кликните, чтобы запустить мячик',
+                        canvas.width / 2, canvas.height - 80);
+                }
+
+                if (gamePaused) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = '#4a8aff';
+                    ctx.font = '48px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('ПАУЗА', canvas.width / 2, canvas.height / 2);
+                }
+
+                if (gameOver) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = '#ff5e62';
+                    ctx.font = '48px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('ИГРА ОКОНЧЕНА', canvas.width / 2, canvas.height / 2 - 30);
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '24px Arial';
+                    ctx.fillText('Счёт: ' + score + ' | Уровень: ' + level, canvas.width / 2, canvas.height / 2 + 20);
+                    ctx.fillStyle = '#888';
+                    ctx.font = '18px Arial';
+                    ctx.fillText('Обновите страницу для перезапуска', canvas.width / 2, canvas.height / 2 + 60);
+                }
+            }
+
+            const keys = {
+                ArrowLeft: false,
+                ArrowRight: false
+            };
+
+            window.addEventListener('keydown', (e) => {
+                if (keys.hasOwnProperty(e.key)) {
+                    keys[e.key] = true;
+                }
+                if (e.code === 'Space' && !gameRunning && !gameOver && !gamePaused) {
+                    launchBall();
+                    gameRunning = true;
+                }
+                if ((e.key === 'p' || e.key === 'P') && !gameOver) {
+                    if (gameRunning) {
+                        gamePaused = !gamePaused;
+                    }
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (keys.hasOwnProperty(e.key)) {
+                    keys[e.key] = false;
+                }
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const mouseX = (e.clientX - rect.left) * scaleX;
+                paddle.x = mouseX - paddle.width / 2;
+                if (paddle.x < 0) paddle.x = 0;
+                if (paddle.x > canvas.width - paddle.width) {
+                    paddle.x = canvas.width - paddle.width;
+                }
+            });
+
+            canvas.addEventListener('click', () => {
+                if (!gameRunning && !gameOver && !gamePaused) {
+                    launchBall();
+                    gameRunning = true;
+                }
+            });
+
+            function gameLoop() {
+                update();
+                draw();
+                requestAnimationFrame(gameLoop);
+            }
+
+            createBricks();
+            gameLoop();
+        })();
+
+        // ============================================================
+        //  FULLSCREEN MODE
+        // ============================================================
+        (function() {
+            const overlay = document.getElementById('fullscreenOverlay');
+            const fsBtn = document.getElementById('fullscreenBtn');
+            const fsClose = document.getElementById('fsCloseBtn');
+            const fsCanvas = document.getElementById('fsCanvas');
+            const fsCtx = fsCanvas.getContext('2d');
+            const fsScore = document.getElementById('fsScore');
+            const fsLives = document.getElementById('fsLives');
+            const fsLevel = document.getElementById('fsLevel');
+
+            const PADDLE_WIDTH = 110;
+            const PADDLE_HEIGHT = 16;
+            const PADDLE_COLOR = '#4a8aff';
+            const BALL_RADIUS = 9;
+            const BALL_COLOR = '#ff5e62';
+            const BRICK_WIDTH = 76;
+            const BRICK_HEIGHT = 27;
+            const BRICK_GAP = 5;
+            const BRICK_ROWS = 5;
+            const BRICK_COLS = 11;
+
+            const BRICK_COLORS = [
+                ['#ff5e62', '#ff9966', '#ffcc33', '#66cc33', '#33cccc'],
+                ['#ff4757', '#ff6348', '#ffa502', '#48dbfb', '#1dd1a1'],
+                ['#ff3838', '#ff6b6b', '#feca57', '#48cae4', '#54a0ff'],
+                ['#ff2a6d', '#ff7675', '#ffd166', '#06d6a0', '#118ab2'],
+                ['#ff006e', '#ff4d4d', '#ffbe0b', '#00b894', '#009dff']
+            ];
+
+            let fsScoreVal = 0;
+            let fsLivesVal = 3;
+            let fsLevelVal = 1;
+            let fsRunning = false;
+            let fsGamePaused = false;
+            let fsGameOver = false;
+
+            let fsPaddle = {
+                x: fsCanvas.width / 2 - PADDLE_WIDTH / 2,
+                y: fsCanvas.height - 35,
+                width: PADDLE_WIDTH,
+                height: PADDLE_HEIGHT,
+                speed: 9,
+                color: PADDLE_COLOR
+            };
+
+            let fsBall = {
+                x: fsCanvas.width / 2,
+                y: fsCanvas.height / 2,
+                radius: BALL_RADIUS,
+                color: BALL_COLOR,
+                speed: 5.5,
+                dx: 0,
+                dy: 0
+            };
+
+            let fsBricks = [];
+
+            function fsCreateBricks() {
+                fsBricks = [];
+                const colors = BRICK_COLORS[Math.min(fsLevelVal - 1, BRICK_COLORS.length - 1)];
+                const offsetX = (fsCanvas.width - (BRICK_COLS * (BRICK_WIDTH + BRICK_GAP) - BRICK_GAP)) / 2;
+                for (let row = 0; row < BRICK_ROWS; row++) {
+                    for (let col = 0; col < BRICK_COLS; col++) {
+                        fsBricks.push({
+                            x: col * (BRICK_WIDTH + BRICK_GAP) + offsetX,
+                            y: row * (BRICK_HEIGHT + BRICK_GAP) + 50,
+                            width: BRICK_WIDTH,
+                            height: BRICK_HEIGHT,
+                            color: colors[row % colors.length],
+                            active: true
+                        });
+                    }
+                }
+            }
+
+            function fsLaunchBall() {
+                const angle = Math.random() * Math.PI / 4 - Math.PI / 8;
+                fsBall.dx = fsBall.speed * Math.cos(angle);
+                fsBall.dy = -fsBall.speed * Math.sin(angle);
+            }
+
+            function fsResetBall() {
+                fsBall.x = fsCanvas.width / 2;
+                fsBall.y = fsCanvas.height / 2;
+                fsBall.dx = 0;
+                fsBall.dy = 0;
+            }
+
+            function fsCheckCollisions() {
+                for (let i = 0; i < fsBricks.length; i++) {
+                    const brick = fsBricks[i];
+                    if (!brick.active) continue;
+                    if (
+                        fsBall.x + fsBall.radius > brick.x &&
+                        fsBall.x - fsBall.radius < brick.x + brick.width &&
+                        fsBall.y + fsBall.radius > brick.y &&
+                        fsBall.y - fsBall.radius < brick.y + brick.height
+                    ) {
+                        brick.active = false;
+                        fsScoreVal += 10 * fsLevelVal;
+                        fsScore.textContent = fsScoreVal;
+                        const dx = fsBall.x - (brick.x + brick.width / 2);
+                        const dy = fsBall.y - (brick.y + brick.height / 2);
+                        if (Math.abs(dx) > Math.abs(dy)) {
+                            fsBall.dx = -fsBall.dx;
+                        } else {
+                            fsBall.dy = -fsBall.dy;
+                        }
+                        if (fsBricks.every(b => !b.active)) {
+                            fsLevelVal++;
+                            fsLevel.textContent = fsLevelVal;
+                            fsCreateBricks();
+                            fsResetBall();
+                            fsRunning = false;
+                        }
+                        break;
+                    }
+                }
+                if (
+                    fsBall.y + fsBall.radius >= fsPaddle.y &&
+                    fsBall.y - fsBall.radius <= fsPaddle.y + fsPaddle.height &&
+                    fsBall.x + fsBall.radius > fsPaddle.x &&
+                    fsBall.x - fsBall.radius < fsPaddle.x + fsPaddle.width
+                ) {
+                    const hitPosition = (fsBall.x - fsPaddle.x) / fsPaddle.width;
+                    const angle = (hitPosition - 0.5) * Math.PI / 2;
+                    fsBall.dx = fsBall.speed * Math.sin(angle);
+                    fsBall.dy = -fsBall.speed * Math.cos(angle);
+                }
+                if (fsBall.x + fsBall.radius > fsCanvas.width || fsBall.x - fsBall.radius < 0) {
+                    fsBall.dx = -fsBall.dx;
+                }
+                if (fsBall.y - fsBall.radius < 0) {
+                    fsBall.dy = -fsBall.dy;
+                }
+                if (fsBall.y + fsBall.radius > fsCanvas.height) {
+                    fsLivesVal--;
+                    fsLives.textContent = fsLivesVal;
+                    fsResetBall();
+                    fsRunning = false;
+                    if (fsLivesVal <= 0) {
+                        fsGameOver = true;
+                        fsRunning = false;
+                    }
+                }
+            }
+
+            const fsKeys = {
+                ArrowLeft: false,
+                ArrowRight: false
+            };
+
+            function fsUpdate() {
+                if (!fsRunning || fsGamePaused || fsGameOver) return;
+                fsBall.x += fsBall.dx;
+                fsBall.y += fsBall.dy;
+                if (fsKeys.ArrowLeft && fsPaddle.x > 0) {
+                    fsPaddle.x -= fsPaddle.speed;
+                }
+                if (fsKeys.ArrowRight && fsPaddle.x < fsCanvas.width - fsPaddle.width) {
+                    fsPaddle.x += fsPaddle.speed;
+                }
+                fsCheckCollisions();
+            }
+
+            function fsDraw() {
+                fsCtx.clearRect(0, 0, fsCanvas.width, fsCanvas.height);
+                fsCtx.fillStyle = '#0b1424';
+                fsCtx.fillRect(0, 0, fsCanvas.width, fsCanvas.height);
+
+                for (const brick of fsBricks) {
+                    if (brick.active) {
+                        fsCtx.fillStyle = brick.color;
+                        fsCtx.fillRect(brick.x, brick.y, brick.width, brick.height);
+                        fsCtx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                        fsCtx.lineWidth = 2;
+                        fsCtx.strokeRect(brick.x, brick.y, brick.width, brick.height);
+                    }
+                }
+
+                fsCtx.fillStyle = fsPaddle.color;
+                fsCtx.fillRect(fsPaddle.x, fsPaddle.y, fsPaddle.width, fsPaddle.height);
+                fsCtx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                fsCtx.lineWidth = 2;
+                fsCtx.strokeRect(fsPaddle.x, fsPaddle.y, fsPaddle.width, fsPaddle.height);
+
+                fsCtx.beginPath();
+                fsCtx.arc(fsBall.x, fsBall.y, fsBall.radius, 0, Math.PI * 2);
+                fsCtx.fillStyle = fsBall.color;
+                fsCtx.fill();
+                fsCtx.beginPath();
+                fsCtx.arc(fsBall.x, fsBall.y, fsBall.radius + 3, 0, Math.PI * 2);
+                fsCtx.strokeStyle = 'rgba(255, 94, 98, 0.5)';
+                fsCtx.lineWidth = 2;
+                fsCtx.stroke();
+
+                if (!fsRunning && !fsGameOver && !fsGamePaused) {
+                    fsCtx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                    fsCtx.font = '22px Arial';
+                    fsCtx.textAlign = 'center';
+                    fsCtx.fillText('Нажмите ПРОБЕЛ или кликните, чтобы запустить мячик',
+                        fsCanvas.width / 2, fsCanvas.height - 80);
+                }
+
+                if (fsGamePaused) {
+                    fsCtx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    fsCtx.fillRect(0, 0, fsCanvas.width, fsCanvas.height);
+                    fsCtx.fillStyle = '#4a8aff';
+                    fsCtx.font = '48px Arial';
+                    fsCtx.textAlign = 'center';
+                    fsCtx.fillText('ПАУЗА', fsCanvas.width / 2, fsCanvas.height / 2);
+                }
+
+                if (fsGameOver) {
+                    fsCtx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+                    fsCtx.fillRect(0, 0, fsCanvas.width, fsCanvas.height);
+                    fsCtx.fillStyle = '#ff5e62';
+                    fsCtx.font = '48px Arial';
+                    fsCtx.textAlign = 'center';
+                    fsCtx.fillText('ИГРА ОКОНЧЕНА', fsCanvas.width / 2, fsCanvas.height / 2 - 30);
+                    fsCtx.fillStyle = '#fff';
+                    fsCtx.font = '24px Arial';
+                    fsCtx.fillText('Счёт: ' + fsScoreVal + ' | Уровень: ' + fsLevelVal, fsCanvas.width / 2, fsCanvas
+                        .height / 2 + 20);
+                    fsCtx.fillStyle = '#888';
+                    fsCtx.font = '18px Arial';
+                    fsCtx.fillText('Закройте окно и обновите страницу', fsCanvas.width / 2, fsCanvas.height / 2 + 60);
+                }
+            }
+
+            let fsAnimId = null;
+
+            function fsGameLoop() {
+                if (!fsRunning && !fsGameOver) {
+                    fsDraw();
+                    fsAnimId = requestAnimationFrame(fsGameLoop);
+                    return;
+                }
+                fsUpdate();
+                fsDraw();
+                fsAnimId = requestAnimationFrame(fsGameLoop);
+            }
+
+            function startFSGame() {
+                fsScoreVal = 0;
+                fsLivesVal = 3;
+                fsLevelVal = 1;
+                fsGameOver = false;
+                fsGamePaused = false;
+                fsBricks = [];
+                fsPaddle.x = fsCanvas.width / 2 - PADDLE_WIDTH / 2;
+                fsPaddle.y = fsCanvas.height - 35;
+                fsResetBall();
+                fsScore.textContent = fsScoreVal;
+                fsLives.textContent = fsLivesVal;
+                fsLevel.textContent = fsLevelVal;
+                fsCreateBricks();
+                fsRunning = true;
+                if (fsAnimId) cancelAnimationFrame(fsAnimId);
+                fsGameLoop();
+            }
+
+            function stopFSGame() {
+                fsRunning = false;
+                if (fsAnimId) {
+                    cancelAnimationFrame(fsAnimId);
+                    fsAnimId = null;
+                }
+            }
+
+            fsBtn.addEventListener('click', () => {
+                overlay.classList.add('active');
+                startFSGame();
+            });
+
+            fsClose.addEventListener('click', () => {
+                overlay.classList.remove('active');
+                stopFSGame();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && overlay.classList.contains('active')) {
+                    overlay.classList.remove('active');
+                    stopFSGame();
+                }
+                if (fsKeys.hasOwnProperty(e.key) && overlay.classList.contains('active')) {
+                    fsKeys[e.key] = true;
+                }
+                if (e.code === 'Space' && overlay.classList.contains('active') && !fsRunning && !fsGameOver && !fsGamePaused) {
+                    fsLaunchBall();
+                    fsRunning = true;
+                }
+                if ((e.key === 'p' || e.key === 'P') && overlay.classList.contains('active') && !fsGameOver) {
+                    if (fsRunning) {
+                        fsGamePaused = !fsGamePaused;
+                    }
+                }
+            });
+
+            document.addEventListener('keyup', (e) => {
+                if (fsKeys.hasOwnProperty(e.key) && overlay.classList.contains('active')) {
+                    fsKeys[e.key] = false;
+                }
+            });
+
+            fsCanvas.addEventListener('mousemove', (e) => {
+                const rect = fsCanvas.getBoundingClientRect();
+                const scaleX = fsCanvas.width / rect.width;
+                const mouseX = (e.clientX - rect.left) * scaleX;
+                fsPaddle.x = mouseX - fsPaddle.width / 2;
+                if (fsPaddle.x < 0) fsPaddle.x = 0;
+                if (fsPaddle.x > fsCanvas.width - fsPaddle.width) {
+                    fsPaddle.x = fsCanvas.width - fsPaddle.width;
+                }
+            });
+
+            fsCanvas.addEventListener('click', () => {
+                if (!fsRunning && !fsGameOver && !fsGamePaused) {
+                    fsLaunchBall();
+                    fsRunning = true;
+                }
+            });
+        })();
+
+        // ============================================================
+        //  TABS SWITCHER
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const contents = {
+                'tab-main': document.getElementById('tab-main'),
+                'tab-game': document.getElementById('tab-game'),
+                'tab-creators': document.getElementById('tab-creators'),
+                'tab-online': document.getElementById('tab-online')
+            };
+
+            tabs.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    tabs.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    Object.values(contents).forEach(el => el.classList.remove('active'));
+                    const target = this.dataset.tab;
+                    if (contents[target]) contents[target].classList.add('active');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
